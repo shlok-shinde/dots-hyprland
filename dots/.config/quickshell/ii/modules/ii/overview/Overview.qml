@@ -102,10 +102,10 @@ Scope {
                 id: overviewLoader
                 anchors.horizontalCenter: parent.horizontalCenter
                 active: GlobalStates.overviewOpen && !GlobalStates.appDrawerOpen && (Config?.options.overview.enable ?? true)
-                visible: active // an unloaded Loader keeps its last height: don't let it push the apps down
+                // an unloaded Loader keeps its last height: don't let it push the apps down
+                visible: active && (panelWindow.searchingText == "")
                 sourceComponent: OverviewWidget {
                     screen: panelWindow.screen
-                    visible: (panelWindow.searchingText == "")
                 }
             }
 
