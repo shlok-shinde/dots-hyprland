@@ -3,6 +3,9 @@ hl.on("hyprland.start", function ()
 
     -- Bar, wallpaper
     hl.exec_cmd("$HOME/.config/hypr/hyprland/scripts/start_geoclue_agent.sh")
+    -- The wallpaper and three dots over everything until the shell has drawn its
+    -- panels (quickshell/ii/splash; it leaves by itself if the shell never says so)
+    hl.exec_cmd("test -f $HOME/.config/quickshell/$qsConfig/splash/shell.qml && qs -p $HOME/.config/quickshell/$qsConfig/splash")
     hl.exec_cmd("qs -c $qsConfig")
     hl.exec_cmd("$HOME/.config/hypr/custom/scripts/__restore_video_wallpaper.sh")
 

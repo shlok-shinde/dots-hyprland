@@ -48,6 +48,16 @@ ShellRoot {
         required property string identifier
         property bool extraCondition: true
         active: Config.ready && Config.options.panelFamily === identifier && extraCondition
+        onItemChanged: if (item) panelsShown.restart()
+    }
+
+    // The panels are created: a moment for them to draw, then the loading screen
+    // the session started can go (splash/shell.qml; nothing hears this when it
+    // isn't running, as after a shell restart)
+    Timer {
+        id: panelsShown
+        interval: 450
+        onTriggered: Quickshell.execDetached(["qs", "-p", Quickshell.shellPath("splash"), "ipc", "call", "splash", "done"])
     }
     
     PanelFamilyLoader {
