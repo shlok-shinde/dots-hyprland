@@ -17,7 +17,7 @@ RowLayout {
     property bool usePercentTooltip: true
     property real from: slider.from
     property real to: slider.to
-    property real textWidth: 120
+    property real textWidth: 150
 
     RowLayout {
         id: row
@@ -30,7 +30,8 @@ RowLayout {
         }
         StyledText {
             id: labelWidget
-            Layout.preferredWidth: root.textWidth
+            // at least the shared column, wider when the label is: never under the slider
+            Layout.preferredWidth: Math.max(root.textWidth, implicitWidth)
             text: root.text
             color: Appearance.colors.colOnSecondaryContainer
         }
