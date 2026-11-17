@@ -195,10 +195,15 @@ ContentPage {
         icon: "rule"
         title: Translation.tr("Policies")
 
-        ConfigRow {
+        // One under the other: side by side their buttons wrap onto several
+        // lines, each group to a different height
+        ColumnLayout {
+            Layout.fillWidth: true
+            spacing: 8
 
             // AI policy
             ColumnLayout {
+                Layout.fillWidth: true
                 ContentSubsectionLabel {
                     text: Translation.tr("AI")
                 }
@@ -230,6 +235,7 @@ ContentPage {
 
             // The sidebar's agent (one that isn't installed yet: the sidebar sets it up)
             ColumnLayout {
+                Layout.fillWidth: true
                 ContentSubsectionLabel {
                     text: Translation.tr("Sidebar assistant")
                 }
@@ -266,6 +272,7 @@ ContentPage {
 
             // Weeb policy
             ColumnLayout {
+                Layout.fillWidth: true
 
                 ContentSubsectionLabel {
                     text: Translation.tr("Weeb")
