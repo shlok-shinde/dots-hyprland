@@ -119,6 +119,7 @@ PanelWindow {
         StyledRectangularShadow {
             target: popupBackground
             opacity: popupBackground.opacity
+            visible: popupBackground.visible
         }
 
         Rectangle {
@@ -138,6 +139,8 @@ PanelWindow {
             border.width: 1
             border.color: Appearance.colors.colLayer0Border
             clip: true
+            // nothing to show (no Pin row, empty menu): no empty ring either
+            visible: stackView.implicitHeight > 0
 
             opacity: 0
             Component.onCompleted: opacity = 1
@@ -279,7 +282,30 @@ PanelWindow {
             }
         }
 
+        // A separator, the app's or this divider, only shows between two rows: on
+        // its own at the pill's edge it reads as a line across the glass. An app
+        // whose menu is empty or still on its way (Claude Desktop's, for one) left
+        // this divider alone under the Pin row.
+        readonly property var entries: menuOpener.children.values
+        readonly property bool hasEntries: entries.some(entry => entry && !entry.isSeparator)
+        // A row can ask while the list is still catching up with the rows being
+        // made: a neighbour not there yet counts as none, and the binding runs again.
+        function isEntry(i) {
+            return !!entries[i] && !entries[i].isSeparator;
+        }
+        function separatorShown(index) {
+            if (index > 0 && entries[index - 1]?.isSeparator)
+                return false; // a run of them shows as one
+            let before = false, after = false;
+            for (let i = 0; i < index; i++)
+                before = before || isEntry(i);
+            for (let i = index + 1; i < entries.length; i++)
+                after = after || isEntry(i);
+            return before && after;
+        }
+
         Rectangle {
+            visible: (pinEntry.visible || submenu.isSubMenu) && submenu.hasEntries
             Layout.fillWidth: true
             implicitHeight: 1
             color: Appearance.colors.colSubtext
@@ -306,6 +332,8 @@ PanelWindow {
             model: menuOpener.children
             delegate: SysTrayMenuEntry {
                 required property QsMenuEntry modelData
+                required property int index
+                visible: !modelData.isSeparator || submenu.separatorShown(index)
                 forceIconColumn: menuEntriesRepeater.iconColumnNeeded
                 forceSpecialInteractionColumn: menuEntriesRepeater.specialInteractionColumnNeeded
                 menuEntry: modelData
