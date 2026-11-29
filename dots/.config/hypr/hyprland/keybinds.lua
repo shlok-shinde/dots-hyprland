@@ -45,6 +45,13 @@ do
         end
     end)
 end
+-- ...nor after a click or a scroll with SUPER held (SUPER + drag moves a window).
+-- Mouse buttons don't reach hl.on, so binds catch them; non-consuming, the click
+-- still reaches the app and the window move/resize binds on the same buttons.
+for _, button in ipairs({ "mouse:272", "mouse:273", "mouse:274", "mouse:275", "mouse:276", "mouse:277",
+                          "mouse_down", "mouse_up", "mouse_left", "mouse_right" }) do
+    hl.bind("SUPER + " .. button, hl.dsp.global("quickshell:searchToggleReleaseInterrupt"), { non_consuming = true })
+end
 
 hl.bind("SUPER_L", hl.dsp.global("quickshell:workspaceNumber"), { ignore_mods = true, transparent = true })
 hl.bind("SUPER_R", hl.dsp.global("quickshell:workspaceNumber"), { ignore_mods = true, transparent = true })
