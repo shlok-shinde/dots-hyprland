@@ -12,6 +12,14 @@ if is_file_exists(plugin) then
     hl.plugin.load(plugin)
 end
 
+-- The plugin only fits the Hyprland build it was compiled against: a system
+-- update can leave it unloadable (no glass anywhere) even when Hyprland's version
+-- stays the same. At every start heal-glass.sh (installed by install.sh) checks,
+-- and when it must, rebuilds and loads it in the background, with a notification.
+hl.on("hyprland.start", function()
+    hl.exec_cmd("test -x $HOME/.local/lib/nothing-liquid/heal-glass.sh && $HOME/.local/lib/nothing-liquid/heal-glass.sh")
+end)
+
 -- Settings > Liquid glass in the shell (on/off, Clear / Tinted, edge
 -- highlights, click glow, rim light) and its light or dark mode, written by
 -- quickshell/ii/services/LiquidGlass.qml
