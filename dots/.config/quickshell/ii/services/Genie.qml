@@ -101,11 +101,20 @@ Singleton {
             }
         }
     }
-    Connections { // the plugin loads (or goes) with a config reload
+    Connections {
         target: Hyprland
         function onRawEvent(event) {
-            if (event.name === "configreloaded")
+            if (event.name === "configreloaded") // the plugin loads (or goes) with a config reload
                 pluginCheck.running = true;
+            // An app's own minimize button (the plugin passes it on) or a
+            // taskbar asking: the same pour into the dock icon as SUPER + H
+            else if (event.name === "minimized" && root.available) {
+                const [address, minimized] = event.data.split(",");
+                if (minimized !== "1")
+                    return;
+                const client = HyprlandData.windowByAddress[`0x${address}`];
+                root.minimizeClient({ address: `0x${address}`, class: client?.class ?? "" });
+            }
         }
     }
 

@@ -76,6 +76,12 @@ if hl.plugin.hyprglass then
         hg.layer(ns, { mask_threshold = 0.04, preset = "tahoe" })
     end
 
+    -- An app's own minimize and maximize buttons are the plugin's too (they need
+    -- no setting): minimize pours the window into its dock icon like SUPER + H,
+    -- maximize floats it at the app's own size and back, like SUPER + ALT +
+    -- Space. Only after a click or key in that window: rules.lua's
+    -- suppress_event = "maximize" stays, for requests apps make on their own.
+
     -- Magic lamp: pour the focused window into its dock icon, and back.
     hl.bind("SUPER + H", hl.dsp.exec_cmd("qs -c $qsConfig ipc call genie minimizeActive"),
         { description = "Window: Minimize into its dock icon" })
