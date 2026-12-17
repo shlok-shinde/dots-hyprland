@@ -277,6 +277,11 @@ Singleton {
                 property bool verbose: true
                 property bool vertical: false
                 property JsonObject resources: JsonObject {
+                    // The chips, left to right (empty: memory, swap, CPU, GPU); the ones turned off.
+                    // alwaysShow...: false shows that one only while no media plays
+                    property list<string> order: []
+                    property list<string> hidden: []
+                    property bool alwaysShowMemory: true
                     property bool alwaysShowSwap: true
                     property bool alwaysShowCpu: true
                     property bool alwaysShowGpu: true // NVIDIA GPU (nvidia branch)

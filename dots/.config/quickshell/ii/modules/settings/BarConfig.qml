@@ -165,6 +165,136 @@ ContentPage {
     }
 
     ContentSection {
+        icon: "monitoring"
+        title: Translation.tr("Resources")
+
+        StyledText {
+            Layout.fillWidth: true
+            wrapMode: Text.Wrap
+            color: Appearance.colors.colSubtext
+            text: Translation.tr("The usage chips in the bar (memory, swap, CPU, GPU): their order, when each shows (No media: only while no music or video plays, to make room for it), and from how full it turns red.")
+        }
+
+        Rectangle { // The chips as the bar has them, left to right
+            Layout.fillWidth: true
+            Layout.topMargin: 4
+            implicitHeight: 44
+            radius: Appearance.rounding.full
+            color: Appearance.colors.colLayer1
+            RowLayout {
+                anchors.centerIn: parent
+                spacing: 18
+                Repeater {
+                    model: ResourceChips.order.filter(id => ResourceChips.mode(id) !== "off")
+                    delegate: RowLayout {
+                        id: previewChip
+                        required property string modelData
+                        spacing: 6
+                        opacity: ResourceChips.mode(modelData) === "auto" ? 0.55 : 1
+                        MaterialSymbol {
+                            text: ResourceChips.chip(previewChip.modelData)?.icon ?? ""
+                            iconSize: Appearance.font.pixelSize.larger
+                            color: Appearance.colors.colOnLayer1
+                        }
+                        StyledText {
+                            text: ResourceChips.chip(previewChip.modelData)?.name ?? ""
+                            color: Appearance.colors.colOnLayer1
+                        }
+                    }
+                }
+                StyledText {
+                    visible: ResourceChips.order.every(id => ResourceChips.mode(id) === "off")
+                    text: Translation.tr("All turned off")
+                    color: Appearance.colors.colSubtext
+                }
+            }
+        }
+
+        Repeater {
+            model: ResourceChips.order
+            delegate: RowLayout {
+                id: chipRow
+                required property string modelData
+                required property int index
+                readonly property var chip: ResourceChips.chip(modelData)
+                Layout.fillWidth: true
+                spacing: 10
+
+                MaterialSymbol {
+                    Layout.leftMargin: 6
+                    text: chipRow.chip?.icon ?? ""
+                    iconSize: Appearance.font.pixelSize.larger
+                    color: Appearance.colors.colOnSecondaryContainer
+                }
+                StyledText {
+                    Layout.preferredWidth: 70
+                    text: chipRow.chip?.name ?? ""
+                    color: Appearance.colors.colOnSecondaryContainer
+                }
+                ConfigSelectionArray {
+                    Layout.fillWidth: true
+                    currentValue: ResourceChips.mode(chipRow.modelData)
+                    onSelected: newValue => ResourceChips.setMode(chipRow.modelData, newValue)
+                    options: [
+                        { displayName: Translation.tr("Always"), icon: "visibility", value: "always" },
+                        { displayName: Translation.tr("No media"), icon: "music_off", value: "auto" },
+                        { displayName: Translation.tr("Off"), icon: "visibility_off", value: "off" }
+                    ]
+                }
+                Repeater {
+                    model: [{ icon: "arrow_back", step: -1, tip: Translation.tr("Move left") }, { icon: "arrow_forward", step: 1, tip: Translation.tr("Move right") }]
+                    delegate: RippleButton {
+                        id: moveButton
+                        required property var modelData
+                        readonly property int target: chipRow.index + modelData.step
+                        enabled: target >= 0 && target < ResourceChips.order.length
+                        implicitWidth: 34
+                        implicitHeight: 34
+                        buttonRadius: Appearance.rounding.full
+                        onClicked: ResourceChips.move(chipRow.modelData, moveButton.modelData.step)
+                        contentItem: MaterialSymbol {
+                            anchors.centerIn: parent
+                            horizontalAlignment: Text.AlignHCenter
+                            text: moveButton.modelData.icon
+                            iconSize: Appearance.font.pixelSize.larger
+                            color: Appearance.colors.colOnSecondaryContainer
+                            opacity: moveButton.enabled ? 1 : 0.3
+                        }
+                        StyledToolTip {
+                            text: moveButton.modelData.tip
+                        }
+                    }
+                }
+            }
+        }
+
+        ContentSubsection {
+            title: Translation.tr("Turns red at (%)")
+            GridLayout {
+                Layout.fillWidth: true
+                columns: 2
+                uniformCellWidths: true
+                columnSpacing: 12
+                rowSpacing: 2
+                Repeater {
+                    model: ResourceChips.order
+                    delegate: ConfigSpinBox {
+                        required property string modelData
+                        Layout.fillWidth: true
+                        icon: ResourceChips.chip(modelData)?.icon ?? ""
+                        text: ResourceChips.chip(modelData)?.name ?? ""
+                        value: ResourceChips.threshold(modelData)
+                        from: 10
+                        to: 100
+                        stepSize: 5
+                        onValueChanged: if (value !== ResourceChips.threshold(modelData)) ResourceChips.setThreshold(modelData, value)
+                    }
+                }
+            }
+        }
+    }
+
+    ContentSection {
         icon: "widgets"
         title: Translation.tr("Utility buttons")
 

@@ -74,7 +74,7 @@ Item {
         const iconProps = ["buttonIcon", "icon", "materialIcon"];
         const found = [];
         const stack = [];
-        const token = /(\w+)\s*:\s*Translation\.tr\(\s*"((?:[^"\\]|\\.)*)"\s*\)|(\w+)\s*:\s*"([^"\\\n]*)"|([A-Z][\w.]*)\s*\{|\{|\}|\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`/g;
+        const token = /(\w+)\s*:\s*Translation\.tr\(\s*(?:"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)')\s*\)|(\w+)\s*:\s*"([^"\\\n]*)"|([A-Z][\w.]*)\s*\{|\{|\}|\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`/g;
         let match;
 
         function context(from) {
@@ -94,12 +94,12 @@ Item {
 
         while ((match = token.exec(source)) !== null) {
             const top = stack[stack.length - 1];
-            if (match[1] !== undefined) { // prop: Translation.tr("...")
-                if (top && !(match[1] in top.props)) top.props[match[1]] = match[2].replace(/\\(.)/g, "$1");
-            } else if (match[3] !== undefined) { // prop: "plain string"
-                if (top && iconProps.includes(match[3]) && !top.icon) top.icon = match[4];
-            } else if (match[5] !== undefined) {
-                stack.push({ type: match[5], props: {}, keywords: [], description: "", icon: "" });
+            if (match[1] !== undefined) { // prop: Translation.tr("...") or ('...')
+                if (top && !(match[1] in top.props)) top.props[match[1]] = (match[2] ?? match[3]).replace(/\\(.)/g, "$1");
+            } else if (match[4] !== undefined) { // prop: "plain string"
+                if (top && iconProps.includes(match[4]) && !top.icon) top.icon = match[5];
+            } else if (match[6] !== undefined) {
+                stack.push({ type: match[6], props: {}, keywords: [], description: "", icon: "" });
             } else if (match[0] === "{") {
                 stack.push({ type: null, props: {}, keywords: [], description: "", icon: "" });
             } else if (match[0] === "}") {
@@ -132,7 +132,7 @@ Item {
                     owner.description = owner.description || frame.description;
                     continue;
                 }
-                if (!label || label.includes("%")) continue;
+                if (!label || /%\d/.test(label)) continue; // "Back to %1": filled in at run time
                 if (label.length <= 3 && label === label.toLowerCase()) continue; // "at" in "suspend at 5 %"
                 // A paragraph explains its section; it isn't a setting
                 if (label.length > 70) {
