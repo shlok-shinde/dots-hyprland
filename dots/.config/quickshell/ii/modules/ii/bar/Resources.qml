@@ -47,6 +47,17 @@ MouseArea {
             warningThreshold: Config.options.bar.resources.cpuWarningThreshold
         }
 
+        Resource { // The NVIDIA GPU: "off" while it sleeps
+            iconName: "videogame_asset"
+            percentage: ResourceUsage.gpuAvailable ? ResourceUsage.gpuUsage : 0
+            displayText: ResourceUsage.gpuAvailable ? "" : "off"
+            shown: ResourceUsage.gpuPresent && (Config.options.bar.resources.alwaysShowGpu ||
+                !(MprisController.activePlayer?.trackTitle?.length > 0) ||
+                root.alwaysShowAllResources)
+            Layout.leftMargin: shown ? 6 : 0
+            warningThreshold: Config.options.bar.resources.gpuWarningThreshold
+        }
+
     }
 
     ResourcesPopup {

@@ -279,9 +279,11 @@ Singleton {
                 property JsonObject resources: JsonObject {
                     property bool alwaysShowSwap: true
                     property bool alwaysShowCpu: true
+                    property bool alwaysShowGpu: true // NVIDIA GPU (nvidia branch)
                     property int memoryWarningThreshold: 95
                     property int swapWarningThreshold: 85
                     property int cpuWarningThreshold: 90
+                    property int gpuWarningThreshold: 90
                 }
                 property list<string> screenList: [] // List of names, like "eDP-1", find out with 'hyprctl monitors' command
                 property JsonObject utilButtons: JsonObject {
@@ -500,6 +502,10 @@ Singleton {
             property JsonObject resources: JsonObject {
                 property int updateInterval: 3000
                 property int historyLength: 60
+                // How often nvidia-smi is read while an app uses the NVIDIA GPU. GPU load is
+                // bursty (an AI model answers in bursts of tens of ms), so it's faster than
+                // the rest. Never while the GPU sleeps: reading it would wake it.
+                property int gpuUpdateInterval: 1000
             }
 
             property JsonObject tray: JsonObject {
