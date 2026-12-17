@@ -41,6 +41,14 @@ Singleton {
             !(player.dbusName?.endsWith('.mpd') && !player.dbusName.endsWith('MediaPlayer2.mpd')));
     }
 
+	// Playing, then paused (a track to come back to), then stopped: the one to
+	// show when nothing has changed state yet (at login, after a reload)
+	function rank(player) {
+		if (!player) return -1;
+		if (player.isPlaying) return 2;
+		return player.playbackState === MprisPlaybackState.Paused ? 1 : 0;
+	}
+
 	// Original stuff from fox below
 	Instantiator {
 		model: Mpris.players;
@@ -50,23 +58,18 @@ Singleton {
 			target: modelData;
 
 			Component.onCompleted: {
-				if (root.trackedPlayer == null || modelData.isPlaying) {
+				if (root.rank(modelData) > root.rank(root.trackedPlayer)) {
 					root.trackedPlayer = modelData;
 				}
 			}
 
 			Component.onDestruction: {
 				if (root.trackedPlayer == null || !root.trackedPlayer.isPlaying) {
+					let best = null;
 					for (const player of Mpris.players.values) {
-						if (player.playbackState.isPlaying) {
-							root.trackedPlayer = player;
-							break;
-						}
+						if (player !== modelData && root.rank(player) > root.rank(best)) best = player;
 					}
-
-					if (trackedPlayer == null && Mpris.players.values.length != 0) {
-						trackedPlayer = Mpris.players.values[0];
-					}
+					root.trackedPlayer = best;
 				}
 			}
 

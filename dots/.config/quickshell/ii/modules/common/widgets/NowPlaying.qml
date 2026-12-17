@@ -52,24 +52,49 @@ Item {
     readonly property string artCachePath: `${Directories.coverArt}/${Qt.md5(root.artUrl)}`
     property bool artCached: false
     readonly property string artSource: !root.artIsRemote ? root.artUrl : root.artCached ? Qt.resolvedUrl(root.artCachePath) : ""
+    property int artTries: 0
+    function artCacheFor(url) {
+        return `${Directories.coverArt}/${Qt.md5(url)}`;
+    }
     onArtUrlChanged: {
         root.artCached = false;
-        if (!root.artIsRemote)
+        root.artTries = 0;
+        root.fetchArt();
+    }
+    Component.onCompleted: root.fetchArt()
+    // From the URL itself, not artIsRemote/artCachePath: in this handler those
+    // still hold the last track's values, which saved each new cover under the
+    // old track's name (none showed until the panel was made again: the lock
+    // screen). One download at a time: a player can send a track's details twice
+    // as it changes (Spotify), and the one running then fetches the current URL.
+    function fetchArt() {
+        const url = root.artUrl;
+        if (!url.startsWith("http") || root.artCached || artDownloader.running)
             return;
-        artDownloader.target = root.artUrl;
-        artDownloader.path = root.artCachePath;
+        root.artTries++;
+        artDownloader.target = url;
+        artDownloader.path = root.artCacheFor(url);
         artDownloader.running = true;
     }
-    Component.onCompleted: root.artUrlChanged()
     Process {
         id: artDownloader
         property string target
         property string path
-        command: ["bash", "-c", `mkdir -p "$(dirname "$2")"; [ -f "$2" ] || curl -4 -sSL "$1" -o "$2"`, "_", target, path]
+        // Into a .part file first: a download cut short isn't taken for the cover later
+        command: ["bash", "-c", `mkdir -p "$(dirname "$2")"; [ -s "$2" ] || { curl -4 -fsSL --max-time 20 "$1" -o "$2.part" && mv -f "$2.part" "$2"; }`, "_", target, path]
         onExited: (exitCode, exitStatus) => {
-            if (exitCode === 0 && path === root.artCachePath)
+            if (target !== root.artUrl)
+                root.fetchArt(); // the track changed meanwhile
+            else if (exitCode === 0)
                 root.artCached = true;
+            else if (root.artTries < 3)
+                artRetry.restart(); // offline for a moment?
         }
+    }
+    Timer {
+        id: artRetry
+        interval: 3000
+        onTriggered: root.fetchArt()
     }
 
     // The sound, as a wave rising behind the seek line and controls
@@ -151,6 +176,20 @@ Item {
                     asynchronous: true
                     cache: false
                     visible: false
+                    // A browser can write its cover file just after naming it: look again
+                    property int tries: 0
+                    onSourceChanged: tries = 0
+                    onStatusChanged: if (status === Image.Error && !root.artIsRemote && tries < 5) reloadArt.restart()
+                    Timer {
+                        id: reloadArt
+                        interval: 400
+                        onTriggered: {
+                            const tries = art.tries + 1;
+                            art.source = "";
+                            art.source = Qt.binding(() => root.artSource);
+                            art.tries = tries;
+                        }
+                    }
                 }
                 OpacityMask {
                     anchors.fill: parent

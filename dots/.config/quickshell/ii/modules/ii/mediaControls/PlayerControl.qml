@@ -65,11 +65,18 @@ Item { // Player instance
             return;
         }
 
-        // Binding does not work in Process
-        coverArtDownloader.targetFile = root.artUrl 
-        coverArtDownloader.artFilePath = root.artFilePath
-        // Download
         root.downloaded = false
+        root.fetchArt()
+    }
+
+    // One download at a time: if the track changes while one runs (a player can
+    // send a track's details twice as it changes), the current cover is fetched
+    // when it's done. Before, that second start was dropped and the cover missed.
+    function fetchArt() {
+        if (root.artUrl.length == 0 || coverArtDownloader.running) return;
+        // Binding does not work in Process
+        coverArtDownloader.targetFile = root.artUrl
+        coverArtDownloader.artFilePath = root.artFilePath
         coverArtDownloader.running = true
     }
 
@@ -77,9 +84,10 @@ Item { // Player instance
         id: coverArtDownloader
         property string targetFile: root.artUrl
         property string artFilePath: root.artFilePath
-        command: [ "bash", "-c", `[ -f ${artFilePath} ] || curl -4 -sSL '${targetFile}' -o '${artFilePath}'` ]
+        command: [ "bash", "-c", `[ -s "$2" ] || { curl -4 -fsSL --max-time 20 "$1" -o "$2.part" && mv -f "$2.part" "$2"; }`, "_", targetFile, artFilePath ]
         onExited: (exitCode, exitStatus) => {
-            root.downloaded = true
+            if (artFilePath === root.artFilePath) root.downloaded = exitCode === 0
+            else root.fetchArt()
         }
     }
 
