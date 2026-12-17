@@ -13,6 +13,11 @@ MouseArea {
     cursorShape: Qt.PointingHandCursor
     onPressed: popover.toggle()
 
+    readonly property bool mediaPlaying: MprisController.activePlayer?.trackTitle?.length > 0
+    function chipShown(id) {
+        return ResourceChips.shownInBar(id, root.mediaPlaying, root.alwaysShowAllResources);
+    }
+
     RowLayout {
         id: rowLayout
 
@@ -21,32 +26,21 @@ MouseArea {
         anchors.leftMargin: 4
         anchors.rightMargin: 4
 
-        Resource {
-            iconName: "memory"
-            percentage: ResourceUsage.memoryUsedPercentage
-            warningThreshold: Config.options.bar.resources.memoryWarningThreshold
+        // In the order and with the rules of Settings > Bar > Resources
+        Repeater {
+            model: ResourceChips.order
+            delegate: Resource {
+                required property string modelData
+                readonly property var reading: ResourceChips.reading(modelData)
+                readonly property bool first: ResourceChips.order.find(id => root.chipShown(id)) === modelData
+                iconName: ResourceChips.chip(modelData)?.icon ?? ""
+                percentage: reading.value
+                displayText: reading.text ?? ""
+                shown: root.chipShown(modelData)
+                Layout.leftMargin: shown && !first ? 6 : 0
+                warningThreshold: ResourceChips.threshold(modelData)
+            }
         }
-
-        Resource {
-            iconName: "swap_horiz"
-            percentage: ResourceUsage.swapUsedPercentage
-            shown: (Config.options.bar.resources.alwaysShowSwap && percentage > 0) || 
-                (MprisController.activePlayer?.trackTitle == null) ||
-                root.alwaysShowAllResources
-            Layout.leftMargin: shown ? 6 : 0
-            warningThreshold: Config.options.bar.resources.swapWarningThreshold
-        }
-
-        Resource {
-            iconName: "planner_review"
-            percentage: ResourceUsage.cpuUsage
-            shown: Config.options.bar.resources.alwaysShowCpu || 
-                !(MprisController.activePlayer?.trackTitle?.length > 0) ||
-                root.alwaysShowAllResources
-            Layout.leftMargin: shown ? 6 : 0
-            warningThreshold: Config.options.bar.resources.cpuWarningThreshold
-        }
-
     }
 
     ResourcesPopup {

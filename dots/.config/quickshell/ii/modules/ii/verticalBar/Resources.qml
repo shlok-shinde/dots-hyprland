@@ -18,27 +18,17 @@ MouseArea {
         spacing: 10
         anchors.fill: parent
 
-        Resource {
-            Layout.alignment: Qt.AlignHCenter
-            iconName: "memory"
-            percentage: ResourceUsage.memoryUsedPercentage
-            warningThreshold: Config.options.bar.resources.memoryWarningThreshold
+        // In the order of Settings > Bar > Resources, without the ones turned off
+        Repeater {
+            model: ResourceChips.order.filter(id => ResourceChips.mode(id) !== "off" && ResourceChips.reading(id).present)
+            delegate: Resource {
+                required property string modelData
+                Layout.alignment: Qt.AlignHCenter
+                iconName: ResourceChips.chip(modelData)?.icon ?? ""
+                percentage: ResourceChips.reading(modelData).value
+                warningThreshold: ResourceChips.threshold(modelData)
+            }
         }
-
-        Resource {
-            Layout.alignment: Qt.AlignHCenter
-            iconName: "swap_horiz"
-            percentage: ResourceUsage.swapUsedPercentage
-            warningThreshold: Config.options.bar.resources.swapWarningThreshold
-        }
-
-        Resource {
-            Layout.alignment: Qt.AlignHCenter
-            iconName: "planner_review"
-            percentage: ResourceUsage.cpuUsage
-            warningThreshold: Config.options.bar.resources.cpuWarningThreshold
-        }
-
     }
 
     Bar.ResourcesPopup {
