@@ -277,7 +277,7 @@ Singleton {
                 property bool verbose: true
                 property bool vertical: false
                 property JsonObject resources: JsonObject {
-                    // The chips, left to right (empty: memory, swap, CPU, GPU); the ones turned off.
+                    // The chips, left to right (empty: memory, swap, CPU, GPU, VRAM); the ones turned off.
                     // alwaysShow...: false shows that one only while no media plays
                     property list<string> order: []
                     property list<string> hidden: []
@@ -285,10 +285,12 @@ Singleton {
                     property bool alwaysShowSwap: true
                     property bool alwaysShowCpu: true
                     property bool alwaysShowGpu: true // NVIDIA GPU (nvidia branch)
+                    property bool alwaysShowVram: true // and its video memory
                     property int memoryWarningThreshold: 95
                     property int swapWarningThreshold: 85
                     property int cpuWarningThreshold: 90
                     property int gpuWarningThreshold: 90
+                    property int vramWarningThreshold: 90
                 }
                 property list<string> screenList: [] // List of names, like "eDP-1", find out with 'hyprctl monitors' command
                 property JsonObject utilButtons: JsonObject {

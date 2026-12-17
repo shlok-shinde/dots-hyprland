@@ -17,6 +17,7 @@ Singleton {
         { id: "swap", name: Translation.tr("Swap"), icon: "swap_horiz" },
         { id: "cpu", name: "CPU", icon: "planner_review" },
         { id: "gpu", name: "GPU", icon: "videogame_asset" }, // NVIDIA (nvidia branch)
+        { id: "vram", name: "VRAM", icon: "storage" }, // its video memory
     ]
     readonly property var options: Config.options.bar.resources
 
@@ -75,6 +76,8 @@ Singleton {
             return { value: ResourceUsage.cpuUsage, present: true };
         case "gpu": // "off" while it sleeps: it's read only while an app uses it
             return { value: ResourceUsage.gpuAvailable ? ResourceUsage.gpuUsage : 0, text: ResourceUsage.gpuAvailable ? "" : "off", present: ResourceUsage.gpuPresent };
+        case "vram":
+            return { value: ResourceUsage.gpuAvailable && ResourceUsage.gpuVramTotal > 0 ? ResourceUsage.gpuVramUsed / ResourceUsage.gpuVramTotal : 0, text: ResourceUsage.gpuAvailable ? "" : "off", present: ResourceUsage.gpuPresent };
         }
         return { value: 0, present: false };
     }

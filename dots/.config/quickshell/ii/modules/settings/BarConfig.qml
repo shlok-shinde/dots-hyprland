@@ -172,7 +172,7 @@ ContentPage {
             Layout.fillWidth: true
             wrapMode: Text.Wrap
             color: Appearance.colors.colSubtext
-            text: Translation.tr("The usage chips in the bar (memory, swap, CPU, GPU): their order, when each shows (No media: only while no music or video plays, to make room for it), and from how full it turns red.")
+            text: Translation.tr("The usage chips in the bar (memory, swap, CPU, GPU, video memory): their order, when each shows (No media: only while no music or video plays, to make room for it), and from how full it turns red.")
         }
 
         Rectangle { // The chips as the bar has them, left to right
