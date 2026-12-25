@@ -372,6 +372,10 @@ Singleton {
                 property list<string> pinnedApps: [ // IDs of pinned entries
                     "org.kde.dolphin", "kitty",]
                 property list<string> ignoredAppRegexes: []
+                property JsonObject magnification: JsonObject { // Icons grow under the pointer, like the macOS Dock
+                    property bool enable: true
+                    property real scale: 2 // of the icon right under the pointer
+                }
             }
 
             property JsonObject interactions: JsonObject {

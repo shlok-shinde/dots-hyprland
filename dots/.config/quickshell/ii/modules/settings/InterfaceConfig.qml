@@ -139,6 +139,29 @@ ContentPage {
                 Config.options.dock.monochromeIcons = checked;
             }
         }
+        ConfigSwitch {
+            buttonIcon: "zoom_in"
+            text: Translation.tr("Magnification")
+            checked: Config.options.dock.magnification.enable
+            onCheckedChanged: {
+                Config.options.dock.magnification.enable = checked;
+            }
+            StyledToolTip {
+                text: Translation.tr("Icons grow under the pointer")
+            }
+        }
+        ConfigSlider {
+            visible: Config.options.dock.magnification.enable
+            text: Translation.tr("Magnified size")
+            buttonIcon: "aspect_ratio"
+            from: 1.2
+            to: 3
+            stopIndicatorValues: [2]
+            value: Config.options.dock.magnification.scale
+            onValueChanged: {
+                Config.options.dock.magnification.scale = value;
+            }
+        }
     }
 
     ContentSection {
