@@ -4,6 +4,8 @@ import QtQuick
 import QtQuick.Layouts
 
 RippleButton {
+    property real headroom: 0 // above the dock, for magnified icons
+    topPadding: headroom + bottomPadding
     Layout.fillHeight: true
     Layout.topMargin: Appearance.sizes.elevationMargin - Appearance.sizes.hyprlandGapsOut
     implicitWidth: implicitHeight - topInset - bottomInset

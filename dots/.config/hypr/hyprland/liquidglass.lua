@@ -67,6 +67,9 @@ if hl.plugin.hyprglass then
     for _, ns in ipairs({ "quickshell:bar", "quickshell:verticalBar", "quickshell:dock", "quickshell:session" }) do
         hg.layer(ns, { mask_threshold = 0.04, preset = "tahoe_clear" })
     end
+    -- The dock's icons grow past the top of its bar: the shell says where the bar
+    -- is, and only that is glass.
+    hg.layer("quickshell:dock", { mask_mode = "alpha_region" })
     for _, ns in ipairs({
         "quickshell:overview", "quickshell:cheatsheet", "quickshell:wallpaperSelector",
         "quickshell:sidebarLeft", "quickshell:sidebarRight",

@@ -17,6 +17,9 @@ Item {
     property real maxWindowPreviewWidth: 300
     property real windowControlsHeight: 30
     property real buttonPadding: 5
+    property real iconSize: 35
+    property real headroom: 0 // above the dock, for magnified icons
+    required property DockMagnifier magnifier
 
     property Item lastHoveredButton: null
     property bool buttonHovered: false
@@ -29,7 +32,13 @@ Item {
     function popupCenterXForButton(button) {
         if (!button || !root.QsWindow)
             return 0;
-        return root.QsWindow.mapFromItem(button, button.width / 2, 0).x;
+        // Where it rests: a magnified icon drifts a little under the pointer
+        return root.QsWindow.mapFromItem(root, root.restX(button) + button.width / 2, 0).x;
+    }
+
+    // Where a button rests, before any magnification
+    function restX(button) {
+        return listView.x - listView.contentX + button.x;
     }
 
     StyledListView {
@@ -54,8 +63,13 @@ Item {
             required property var modelData
             appToplevel: modelData
             appListRoot: root
+            iconSize: root.iconSize
+            magnifier: root.magnifier
+            height: listView.height // centred in a bar of any height
+            restX: root.x + root.restX(this)
 
-            topInset: Appearance.sizes.hyprlandGapsOut + root.buttonPadding
+            headroom: root.headroom
+            topInset: headroom + Appearance.sizes.hyprlandGapsOut + root.buttonPadding
             bottomInset: Appearance.sizes.hyprlandGapsOut + root.buttonPadding
         }
     }
@@ -84,6 +98,17 @@ Item {
 
         onShouldShowChanged: {
             updateTimer.restart();
+        }
+
+        // Sweeping along a magnified dock opens nothing: a preview starts capturing
+        // its windows, which would make the sweep stutter. It opens once the pointer rests.
+        Connections {
+            target: root.magnifier
+            enabled: root.magnifier.active && !previewPopup.show
+            function onPointerXChanged() {
+                if (updateTimer.running)
+                    updateTimer.restart();
+            }
         }
 
         Timer {
@@ -201,11 +226,17 @@ Item {
                                     Layout.fillHeight: true
                                     implicitHeight: screencopyView.height
                                     implicitWidth: screencopyView.width
+                                    Timer {
+                                        interval: 250
+                                        repeat: true
+                                        running: previewPopup.show
+                                        onTriggered: screencopyView.captureFrame()
+                                    }
                                     ScreencopyView {
                                         id: screencopyView
                                         anchors.centerIn: parent
                                         captureSource: windowButton.modelData
-                                        live: true
+                                        live: false // every frame, it holds up the dock's own frames
                                         paintCursor: true
                                         constraintSize: Qt.size(root.maxWindowPreviewWidth, root.maxWindowPreviewHeight)
                                         layer.enabled: true
